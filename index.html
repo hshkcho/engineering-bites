@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공학 한입 - 지식 탐색기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #94a3b8;
+        }
+        
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .view-btn {
+            padding: 10px 20px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .view-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        /* Filters */
+        .filters {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .filter-tag {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .filter-tag:hover {
+            border-color: #667eea;
+        }
+        
+        .filter-tag.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        /* Main Container */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 160px);
+        }
+        
+        /* Graph View */
+        .graph-view {
+            flex: 1;
+            background: white;
+            position: relative;
+        }
+        
+        #knowledgeGraph {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .graph-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .control-btn:hover {
+            background: #f8fafc;
+            transform: scale(1.1);
+        }
+        
+        /* Grid View */
+        .grid-view {
+            display: none;
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.95);
+        }
+        
+        .grid-view.active {
+            display: block;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        
+        .card-item {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .card-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+        
+        .card-number {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+        
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        
+        .card-tag {
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        
+        .card-field {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 400px;
+            background: white;
+            border-left: 1px solid #e2e8f0;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+        
+        .sidebar.hidden {
+            width: 0;
+            overflow: hidden;
+        }
+        
+        .sidebar-content {
+            padding: 30px;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            cursor: pointer;
+            font-size: 24px;
+            color: #94a3b8;
+            transition: color 0.3s;
+        }
+        
+        .close-btn:hover {
+            color: #1e293b;
+        }
+        
+        .sidebar-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .sidebar-subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        
+        .related-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .related-item {
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .related-item:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+        }
+        
+        .view-full-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .view-full-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Stats */
+        .stats {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            font-size: 14px;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .stat-label {
+            color: #64748b;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            color: #1e293b;
+            font-weight: 700;
+        }
+        
+        /* Legend */
+        .legend {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .legend-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .sidebar {
+                position: fixed;
+                right: 0;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                box-shadow: -4px 0 12px rgba(0,0,0,0.1);
+            }
+            
+            .main-container {
+                height: calc(100vh - 200px);
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">🎓 공학 한입 / Engineering Bites</div>
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="키워드로 검색... (예: AI, 로봇, 센서)">
+            <span class="search-icon">🔍</span>
+        </div>
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="switchView('graph')">🕸️ 그래프</button>
+            <button class="view-btn" onclick="switchView('grid')">📱 카드</button>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="filters">
+        <div class="filter-tag active" data-field="all" onclick="filterByField(this, 'all')">전체</div>
+        <div class="filter-tag" data-field="AI" onclick="filterByField(this, 'AI')">🤖 AI/ML</div>
+        <div class="filter-tag" data-field="로봇공학" onclick="filterByField(this, '로봇공학')">🦾 로봇공학</div>
+        <div class="filter-tag" data-field="전자공학" onclick="filterByField(this, '전자공학')">⚡ 전자공학</div>
+        <div class="filter-tag" data-field="기계공학" onclick="filterByField(this, '기계공학')">⚙️ 기계공학</div>
+        <div class="filter-tag" data-field="컴퓨터공학" onclick="filterByField(this, '컴퓨터공학')">💻 컴퓨터공학</div>
+        <div class="filter-tag" data-field="재료공학" onclick="filterByField(this, '재료공학')">🔬 재료공학</div>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Graph View -->
+        <div class="graph-view" id="graphView">
+            <svg id="knowledgeGraph"></svg>
+            
+            <div class="legend">
+                <div class="legend-title">공학 분야</div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #3b82f6;"></div>
+                    <span>AI/ML</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #8b5cf6;"></div>
+                    <span>로봇공학</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ec4899;"></div>
+                    <span>전자공학</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f59e0b;"></div>
+                    <span>기계공학</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #10b981;"></div>
+                    <span>컴퓨터공학</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #06b6d4;"></div>
+                    <span>재료공학</span>
+                </div>
+            </div>
+            
+            <div class="graph-controls">
+                <button class="control-btn" onclick="zoomIn()" title="확대">+</button>
+                <button class="control-btn" onclick="zoomOut()" title="축소">−</button>
+                <button class="control-btn" onclick="resetZoom()" title="초기화">⟲</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">총 카드:</span>
+                    <span class="stat-value" id="totalCards">50</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">연결:</span>
+                    <span class="stat-value" id="totalLinks">87</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">선택됨:</span>
+                    <span class="stat-value" id="selectedCards">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Grid View -->
+        <div class="grid-view" id="gridView">
+            <div class="cards-grid" id="cardsGrid"></div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar hidden" id="sidebar">
+            <div class="sidebar-content" id="sidebarContent">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load D3.js
+        (function loadD3() {
+            const cdnList = [
+                'https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js',
+                'https://unpkg.com/d3@7.8.5/dist/d3.min.js'
+            ];
+            
+            let currentIndex = 0;
+            
+            function tryLoadScript() {
+                if (currentIndex >= cdnList.length) {
+                    console.error('All D3 CDN sources failed');
+                    return;
+                }
+                
+                const script = document.createElement('script');
+                script.src = cdnList[currentIndex];
+                script.async = false;
+                
+                script.onload = function() {
+                    console.log('✓ D3.js loaded');
+                    initializeApp();
+                };
+                
+                script.onerror = function() {
+                    currentIndex++;
+                    tryLoadScript();
+                };
+                
+                document.head.appendChild(script);
+            }
+            
+            tryLoadScript();
+        })();
+
+        // Sample Data: 50 Engineering Knowledge Cards
+        const sampleData = {
+            nodes: [
+                // AI/ML (15 cards)
+                {id: 1, title: "Physical AI", field: "AI", tags: ["AI", "로봇", "학습"]},
+                {id: 2, title: "강화학습", field: "AI", tags: ["AI", "학습"]},
+                {id: 3, title: "컴퓨터 비전", field: "AI", tags: ["AI", "이미지"]},
+                {id: 4, title: "자연어 처리", field: "AI", tags: ["AI", "언어"]},
+                {id: 5, title: "딥러닝 기초", field: "AI", tags: ["AI", "신경망"]},
+                {id: 6, title: "CNN", field: "AI", tags: ["AI", "이미지"]},
+                {id: 7, title: "RNN/LSTM", field: "AI", tags: ["AI", "시퀀스"]},
+                {id: 8, title: "Transformer", field: "AI", tags: ["AI", "언어"]},
+                {id: 9, title: "GAN", field: "AI", tags: ["AI", "생성"]},
+                {id: 10, title: "모방학습", field: "AI", tags: ["AI", "로봇"]},
+                {id: 11, title: "World Model", field: "AI", tags: ["AI", "시뮬레이션"]},
+                {id: 12, title: "Transfer Learning", field: "AI", tags: ["AI", "학습"]},
+                {id: 13, title: "Few-Shot Learning", field: "AI", tags: ["AI", "학습"]},
+                {id: 14, title: "Meta Learning", field: "AI", tags: ["AI", "학습"]},
+                {id: 15, title: "Neural Architecture Search", field: "AI", tags: ["AI", "최적화"]},
+                
+                // 로봇공학 (12 cards)
+                {id: 16, title: "역기구학", field: "로봇공학", tags: ["로봇", "제어"]},
+                {id: 17, title: "동역학", field: "로봇공학", tags: ["로봇", "물리"]},
+                {id: 18, title: "SLAM", field: "로봇공학", tags: ["로봇", "위치추정"]},
+                {id: 19, title: "경로 계획", field: "로봇공학", tags: ["로봇", "알고리즘"]},
+                {id: 20, title: "그리퍼 설계", field: "로봇공학", tags: ["로봇", "하드웨어"]},
+                {id: 21, title: "보행 제어", field: "로봇공학", tags: ["로봇", "제어"]},
+                {id: 22, title: "매니퓰레이터", field: "로봇공학", tags: ["로봇", "팔"]},
+                {id: 23, title: "센서 융합", field: "로봇공학", tags: ["로봇", "센서"]},
+                {id: 24, title: "모터 제어", field: "로봇공학", tags: ["로봇", "액추에이터"]},
+                {id: 25, title: "ROS", field: "로봇공학", tags: ["로봇", "소프트웨어"]},
+                {id: 26, title: "협동 로봇", field: "로봇공학", tags: ["로봇", "안전"]},
+                {id: 27, title: "드론 제어", field: "로봇공학", tags: ["로봇", "비행"]},
+                
+                // 전자공학 (8 cards)
+                {id: 28, title: "LiDAR 센서", field: "전자공학", tags: ["센서", "거리"]},
+                {id: 29, title: "IMU", field: "전자공학", tags: ["센서", "관성"]},
+                {id: 30, title: "카메라 모듈", field: "전자공학", tags: ["센서", "이미지"]},
+                {id: 31, title: "Force 센서", field: "전자공학", tags: ["센서", "힘"]},
+                {id: 32, title: "BLDC 모터", field: "전자공학", tags: ["액추에이터", "모터"]},
+                {id: 33, title: "서보 모터", field: "전자공학", tags: ["액추에이터", "제어"]},
+                {id: 34, title: "배터리 시스템", field: "전자공학", tags: ["전원", "에너지"]},
+                {id: 35, title: "임베디드 시스템", field: "전자공학", tags: ["하드웨어", "제어"]},
+                
+                // 기계공학 (7 cards)
+                {id: 36, title: "재료 역학", field: "기계공학", tags: ["재료", "강도"]},
+                {id: 37, title: "유체 역학", field: "기계공학", tags: ["유체", "흐름"]},
+                {id: 38, title: "열역학", field: "기계공학", tags: ["열", "에너지"]},
+                {id: 39, title: "기구학", field: "기계공학", tags: ["기구", "운동"]},
+                {id: 40, title: "CAD 설계", field: "기계공학", tags: ["설계", "모델링"]},
+                {id: 41, title: "3D 프린팅", field: "기계공학", tags: ["제조", "적층"]},
+                {id: 42, title: "진동 분석", field: "기계공학", tags: ["진동", "해석"]},
+                
+                // 컴퓨터공학 (5 cards)
+                {id: 43, title: "알고리즘", field: "컴퓨터공학", tags: ["알고리즘", "최적화"]},
+                {id: 44, title: "자료구조", field: "컴퓨터공학", tags: ["자료구조", "데이터"]},
+                {id: 45, title: "병렬 처리", field: "컴퓨터공학", tags: ["병렬", "GPU"]},
+                {id: 46, title: "실시간 시스템", field: "컴퓨터공학", tags: ["실시간", "OS"]},
+                {id: 47, title: "네트워크", field: "컴퓨터공학", tags: ["통신", "프로토콜"]},
+                
+                // 재료공학 (3 cards)
+                {id: 48, title: "복합재료", field: "재료공학", tags: ["재료", "복합"]},
+                {id: 49, title: "스마트 재료", field: "재료공학", tags: ["재료", "반응"]},
+                {id: 50, title: "나노재료", field: "재료공학", tags: ["재료", "나노"]}
+            ],
+            links: [
+                // Physical AI connections
+                {source: 1, target: 2}, {source: 1, target: 3}, {source: 1, target: 10},
+                {source: 1, target: 11}, {source: 1, target: 16}, {source: 1, target: 23},
+                
+                // AI internal connections
+                {source: 2, target: 5}, {source: 3, target: 6}, {source: 4, target: 8},
+                {source: 5, target: 6}, {source: 5, target: 7}, {source: 6, target: 9},
+                {source: 7, target: 8}, {source: 10, target: 2}, {source: 11, target: 2},
+                {source: 12, target: 5}, {source: 13, target: 12}, {source: 14, target: 13},
+                {source: 15, target: 5},
+                
+                // AI to Robotics
+                {source: 3, target: 18}, {source: 3, target: 30}, {source: 10, target: 21},
+                {source: 11, target: 19},
+                
+                // Robotics internal
+                {source: 16, target: 17}, {source: 16, target: 22}, {source: 17, target: 21},
+                {source: 18, target: 19}, {source: 18, target: 23}, {source: 19, target: 43},
+                {source: 20, target: 22}, {source: 21, target: 24}, {source: 22, target: 16},
+                {source: 23, target: 28}, {source: 23, target: 29}, {source: 23, target: 30},
+                {source: 24, target: 32}, {source: 24, target: 33}, {source: 25, target: 46},
+                {source: 26, target: 31}, {source: 27, target: 29},
+                
+                // Electronics internal
+                {source: 28, target: 30}, {source: 29, target: 31}, {source: 32, target: 33},
+                {source: 32, target: 34}, {source: 35, target: 46},
+                
+                // Mechanical internal
+                {source: 36, target: 48}, {source: 37, target: 38}, {source: 39, target: 16},
+                {source: 40, target: 41}, {source: 41, target: 48}, {source: 42, target: 36},
+                
+                // Computer Science internal
+                {source: 43, target: 44}, {source: 45, target: 5}, {source: 46, target: 47},
+                
+                // Materials internal
+                {source: 48, target: 49}, {source: 49, target: 50},
+                
+                // Cross-domain connections
+                {source: 20, target: 36}, {source: 20, target: 48}, {source: 24, target: 35},
+                {source: 27, target: 37}, {source: 30, target: 35}, {source: 32, target: 38},
+                {source: 34, target: 38}, {source: 39, target: 43}, {source: 41, target: 40},
+                {source: 45, target: 35}, {source: 49, target: 31}
+            ]
+        };
+
+        // Color mapping
+        const fieldColors = {
+            "AI": "#3b82f6",
+            "로봇공학": "#8b5cf6",
+            "전자공학": "#ec4899",
+            "기계공학": "#f59e0b",
+            "컴퓨터공학": "#10b981",
+            "재료공학": "#06b6d4"
+        };
+
+        let simulation, svg, link, node, g, zoom, currentFilter = 'all', currentView = 'graph';
+        
+        function initializeApp() {
+            if (typeof d3 === 'undefined') {
+                console.error('D3.js not available');
+                return;
+            }
+            
+            createGraph();
+            createGrid();
+            setupSearch();
+        }
+
+        function createGraph() {
+            const width = document.getElementById('knowledgeGraph').clientWidth;
+            const height = document.getElementById('knowledgeGraph').clientHeight;
+            
+            svg = d3.select("#knowledgeGraph")
+                .attr("width", width)
+                .attr("height", height);
+            
+            g = svg.append("g");
+            
+            zoom = d3.zoom()
+                .scaleExtent([0.3, 3])
+                .on("zoom", (event) => {
+                    g.attr("transform", event.transform);
+                });
+            
+            svg.call(zoom);
+            
+            // Create links
+            link = g.append("g")
+                .selectAll("line")
+                .data(sampleData.links)
+                .enter().append("line")
+                .attr("stroke", "#cbd5e1")
+                .attr("stroke-width", 2)
+                .attr("opacity", 0.6);
+            
+            // Create nodes
+            node = g.append("g")
+                .selectAll("g")
+                .data(sampleData.nodes)
+                .enter().append("g")
+                .call(d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended));
+            
+            node.append("circle")
+                .attr("r", 12)
+                .attr("fill", d => fieldColors[d.field])
+                .attr("stroke", "#fff")
+                .attr("stroke-width", 2)
+                .style("cursor", "pointer");
+            
+            node.append("text")
+                .text(d => d.title)
+                .attr("x", 18)
+                .attr("y", 5)
+                .style("font-size", "12px")
+                .style("font-weight", "600")
+                .style("fill", "#1e293b")
+                .style("pointer-events", "none");
+            
+            // Hover effects
+            node.on("mouseover", function(event, d) {
+                d3.select(this).select("circle")
+                    .transition()
+                    .duration(200)
+                    .attr("r", 16);
+                
+                highlightConnections(d);
+            })
+            .on("mouseout", function(event, d) {
+                d3.select(this).select("circle")
+                    .transition()
+                    .duration(200)
+                    .attr("r", 12);
+                
+                resetHighlight();
+            })
+            .on("click", function(event, d) {
+                showSidebar(d);
+            });
+            
+            // Create simulation
+            simulation = d3.forceSimulation(sampleData.nodes)
+                .force("link", d3.forceLink(sampleData.links).id(d => d.id).distance(80))
+                .force("charge", d3.forceManyBody().strength(-300))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("collision", d3.forceCollide().radius(20));
+            
+            simulation.on("tick", () => {
+                link
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+                
+                node.attr("transform", d => `translate(${d.x},${d.y})`);
+            });
+        }
+        
+        function highlightConnections(d) {
+            const connectedIds = new Set();
+            connectedIds.add(d.id);
+            
+            sampleData.links.forEach(l => {
+                if (l.source.id === d.id) connectedIds.add(l.target.id);
+                if (l.target.id === d.id) connectedIds.add(l.source.id);
+            });
+            
+            node.selectAll("circle")
+                .attr("opacity", n => connectedIds.has(n.id) ? 1 : 0.2);
+            
+            node.selectAll("text")
+                .attr("opacity", n => connectedIds.has(n.id) ? 1 : 0.2);
+            
+            link.attr("opacity", l => 
+                (l.source.id === d.id || l.target.id === d.id) ? 1 : 0.1
+            )
+            .attr("stroke", l =>
+                (l.source.id === d.id || l.target.id === d.id) ? "#667eea" : "#cbd5e1"
+            )
+            .attr("stroke-width", l =>
+                (l.source.id === d.id || l.target.id === d.id) ? 3 : 2
+            );
+        }
+        
+        function resetHighlight() {
+            node.selectAll("circle").attr("opacity", 1);
+            node.selectAll("text").attr("opacity", 1);
+            link.attr("opacity", 0.6)
+                .attr("stroke", "#cbd5e1")
+                .attr("stroke-width", 2);
+        }
+        
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+        
+        function createGrid() {
+            const grid = document.getElementById('cardsGrid');
+            
+            sampleData.nodes.forEach((node, index) => {
+                const card = document.createElement('div');
+                card.className = 'card-item';
+                card.dataset.id = node.id;
+                card.dataset.field = node.field;
+                
+                card.innerHTML = `
+                    <div class="card-number">#${String(index + 1).padStart(3, '0')}</div>
+                    <div class="card-title">${node.title}</div>
+                    <div class="card-tags">
+                        ${node.tags.map(tag => `<span class="card-tag">${tag}</span>`).join('')}
+                    </div>
+                    <span class="card-field" style="background: ${fieldColors[node.field]}">${node.field}</span>
+                `;
+                
+                card.onclick = () => showSidebar(node);
+                grid.appendChild(card);
+            });
+        }
+        
+        function showSidebar(d) {
+            const sidebar = document.getElementById('sidebar');
+            const content = document.getElementById('sidebarContent');
+            
+            // Find related cards
+            const related = [];
+            sampleData.links.forEach(l => {
+                if (l.source.id === d.id) related.push(l.target);
+                if (l.target.id === d.id) related.push(l.source);
+            });
+            
+            content.innerHTML = `
+                <div class="sidebar-header">
+                    <span class="close-btn" onclick="hideSidebar()">✕</span>
+                </div>
+                <div class="sidebar-title">${d.title}</div>
+                <div class="sidebar-subtitle">#${String(d.id).padStart(3, '0')}</div>
+                
+                <div class="sidebar-section">
+                    <div class="section-title">분야</div>
+                    <span class="card-field" style="background: ${fieldColors[d.field]}">${d.field}</span>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="section-title">태그</div>
+                    <div class="card-tags">
+                        ${d.tags.map(tag => `<span class="card-tag">${tag}</span>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="section-title">연결된 카드 (${related.length}개)</div>
+                    <div class="related-list">
+                        ${related.slice(0, 8).map(r => `
+                            <div class="related-item" onclick="showSidebar(${JSON.stringify(r).replace(/"/g, '&quot;')})">
+                                ${r.title}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <button class="view-full-btn" onclick="viewFullCard(${d.id})">
+                    전체 내용 보기 →
+                </button>
+            `;
+            
+            sidebar.classList.remove('hidden');
+            document.getElementById('selectedCards').textContent = '1';
+        }
+        
+        function hideSidebar() {
+            document.getElementById('sidebar').classList.add('hidden');
+            document.getElementById('selectedCards').textContent = '0';
+        }
+        
+        function switchView(view) {
+            currentView = view;
+            const buttons = document.querySelectorAll('.view-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (view === 'graph') {
+                document.getElementById('graphView').style.display = 'block';
+                document.getElementById('gridView').classList.remove('active');
+            } else {
+                document.getElementById('graphView').style.display = 'none';
+                document.getElementById('gridView').classList.add('active');
+            }
+        }
+        
+        function filterByField(element, field) {
+            currentFilter = field;
+            
+            document.querySelectorAll('.filter-tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            if (field === 'all') {
+                // Show all nodes
+                node.style("display", "block");
+                link.style("display", "block");
+                
+                // Show all cards
+                document.querySelectorAll('.card-item').forEach(card => {
+                    card.style.display = 'block';
+                });
+            } else {
+                // Filter nodes
+                node.style("display", d => d.field === field ? "block" : "none");
+                
+                // Filter links
+                link.style("display", l => 
+                    l.source.field === field || l.target.field === field ? "block" : "none"
+                );
+                
+                // Filter cards
+                document.querySelectorAll('.card-item').forEach(card => {
+                    card.style.display = card.dataset.field === field ? 'block' : 'none';
+                });
+            }
+            
+            // Update stats
+            const visibleNodes = sampleData.nodes.filter(n => field === 'all' || n.field === field);
+            document.getElementById('totalCards').textContent = visibleNodes.length;
+        }
+        
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                
+                if (!query) {
+                    resetHighlight();
+                    document.querySelectorAll('.card-item').forEach(card => {
+                        card.style.opacity = '1';
+                    });
+                    return;
+                }
+                
+                // Highlight matching nodes in graph
+                node.selectAll("circle")
+                    .attr("opacity", d => {
+                        const matches = d.title.toLowerCase().includes(query) ||
+                                      d.tags.some(tag => tag.toLowerCase().includes(query));
+                        return matches ? 1 : 0.2;
+                    });
+                
+                node.selectAll("text")
+                    .attr("opacity", d => {
+                        const matches = d.title.toLowerCase().includes(query) ||
+                                      d.tags.some(tag => tag.toLowerCase().includes(query));
+                        return matches ? 1 : 0.2;
+                    })
+                    .attr("font-weight", d => {
+                        const matches = d.title.toLowerCase().includes(query) ||
+                                      d.tags.some(tag => tag.toLowerCase().includes(query));
+                        return matches ? "700" : "600";
+                    });
+                
+                // Highlight matching cards in grid
+                document.querySelectorAll('.card-item').forEach(card => {
+                    const title = card.querySelector('.card-title').textContent.toLowerCase();
+                    const tags = Array.from(card.querySelectorAll('.card-tag'))
+                        .map(t => t.textContent.toLowerCase());
+                    
+                    const matches = title.includes(query) || 
+                                  tags.some(tag => tag.includes(query));
+                    
+                    card.style.opacity = matches ? '1' : '0.3';
+                    card.style.transform = matches ? 'scale(1.02)' : 'scale(1)';
+                });
+            });
+        }
+        
+        function zoomIn() {
+            svg.transition().duration(300).call(zoom.scaleBy, 1.3);
+        }
+        
+        function zoomOut() {
+            svg.transition().duration(300).call(zoom.scaleBy, 0.7);
+        }
+        
+        function resetZoom() {
+            svg.transition().duration(500).call(
+                zoom.transform,
+                d3.zoomIdentity
+            );
+        }
+    </script>
+</body>
+</html>
